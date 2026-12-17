@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Уговори меня</title>
+<meta name="claude:search" content="«Уговори меня» — пиксельная игра-диалог для Telegram Mini App. Игрок свободным текстом уговаривает персонажей — вахтёршу Бабу Валю и продавщицу Тётю Любу — за 10 реплик: вежливость, логика, юмор и компромиссы повышают убеждение, грубость и враньё отнимают сердечки. Тёмно-фиолетовый пиксель-арт, жёлтые кнопки, языки RU и UA.">
+<meta name="theme-color" content="#1a1240">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1a1240;--bg2:#120c30;--card:#2a1f62;--card2:#33277a;--line:#4b3c9e;--ink:#f6f2ff;--mute:#b9b0e0;--y:#ffd23f;--yd:#b8901a;--red:#ff5a6e;--grn:#5be38a;--px:'Pixelify Sans','Rubik',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;
+  background-image:radial-gradient(#ffffff10 1px,transparent 1px);background-size:14px 14px}
+.scr{display:none;min-height:100%;max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+.scr.on{display:block}
+h1,h2,h3,.px{font-family:var(--px);font-weight:700;margin:0;letter-spacing:.3px}
+h1{font-size:40px;line-height:1.05;color:var(--y);text-shadow:3px 3px 0 #000}
+h2{font-size:28px;line-height:1.1;color:var(--y);text-shadow:2px 2px 0 #000}
+h3{font-size:20px;line-height:1.15}
+p{margin:0}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+button{font:700 17px var(--px);color:#241700;background:var(--y);border:0;border-radius:12px;min-height:48px;padding:10px 18px;cursor:pointer;box-shadow:0 4px 0 var(--yd),0 4px 0 2px #000;position:relative;top:0}
+button:active{top:3px;box-shadow:0 1px 0 var(--yd),0 1px 0 2px #000}
+button:focus-visible,input:focus-visible{outline:3px solid #8fd8ff;outline-offset:2px}
+button:disabled{background:#4a4270;color:#9c94c4;box-shadow:0 4px 0 #2b2552;cursor:not-allowed}
+button.ghost{background:var(--card2);color:var(--ink);box-shadow:0 4px 0 #1d1546,0 4px 0 2px #000}
+button.wide{width:100%}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px}
+.row{display:flex;gap:10px;align-items:center}
+.between{justify-content:space-between}
+.col{display:flex;flex-direction:column;gap:12px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}
+.seg{display:inline-flex;background:var(--bg2);border:2px solid var(--line);border-radius:12px;padding:3px;gap:3px;flex:none}
+.seg button{min-height:38px;padding:4px 12px;font-size:15px;box-shadow:none;background:transparent;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--y);color:#241700}
+.seg button:active{top:0}
+.att{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0}
+.att b{font-family:var(--px);font-size:22px;color:var(--y)}
+.pips{display:flex;gap:4px}.pips i{width:14px;height:14px;background:var(--y);border-radius:3px;box-shadow:inset -2px -2px 0 var(--yd)}.pips i.off{background:#3c3370;box-shadow:none}
+.pt{width:72px;height:72px;image-rendering:pixelated;border-radius:12px;border:2px solid #000;flex:none}
+.chr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+.chr .meta{display:flex;flex-direction:column;gap:2px}
+.badge{display:inline-block;font:700 12px var(--px);padding:2px 8px;border-radius:8px;background:#000a;color:var(--ink);border:1px solid var(--line);align-self:flex-start}
+.badge.easy{color:var(--grn)}.badge.medium{color:var(--y)}.badge.hard{color:var(--red)}
+.chr button{grid-column:1/-1}
+.locked{opacity:.75}.locked .pt{filter:grayscale(1) brightness(.55)}
+.soon{font:700 13px var(--px);color:var(--y);background:#000;padding:2px 8px;border-radius:8px;align-self:flex-start}
+.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.nav button{background:var(--card2);color:var(--ink);box-shadow:0 4px 0 #1d1546,0 4px 0 2px #000;min-height:56px;font-size:16px}
+.cont{background:linear-gradient(90deg,#3d2a8a,#2a1f62);border-color:var(--y)}
+.list{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.backbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.backbar button{min-height:40px;padding:4px 12px;font-size:15px}
+/* intro */
+.hero{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:18px 10px;border-radius:16px;border:2px solid var(--line)}
+.hero .pt{width:144px;height:144px;border-width:3px}
+.diffs{display:flex;flex-direction:column;gap:8px}
+.diffs button{background:var(--bg2);color:var(--ink);box-shadow:none;border:2px solid var(--line);text-align:left;display:block;padding:10px 14px}
+.diffs button span{display:block;font:400 14px Rubik,sans-serif;color:var(--mute);margin-top:2px}
+.diffs button[aria-pressed=true]{border-color:var(--y);background:#3a2d80}
+.diffs button:active{top:0}
+/* game */
+#game.on{display:flex;flex-direction:column;height:100dvh;min-height:0;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.ghead{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;flex:none}
+.ghead h3{font-size:19px}
+.ib{min-height:44px;width:44px;padding:0;font-size:20px}
+.pt.face{width:48px;height:48px;border-radius:10px}
+.gr{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.hearts{display:flex;gap:3px}.hearts svg{width:18px;height:15px;color:var(--red)}.hearts svg.off{color:#3c3370}
+.bar{grid-column:1/-1;height:14px;background:var(--bg2);border:2px solid #000;border-radius:6px;position:relative;overflow:hidden}
+.frame{border:3px solid #000;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px var(--line);flex:none;line-height:0}
+.scene{width:100%;aspect-ratio:4/3;image-rendering:pixelated;display:block}
+.chat .frame{width:100%;max-width:420px;align-self:center;margin-bottom:4px}
+.lbl{font:700 13px var(--px);color:var(--y);text-transform:uppercase;letter-spacing:1px}
+.sit{font:500 17px/1.5 Rubik,system-ui,sans-serif;color:var(--ink)}
+.more summary{cursor:pointer;font:700 16px var(--px);list-style-position:inside}
+#end.on{display:flex;position:fixed;inset:0;max-width:none;align-items:center;justify-content:center;background:rgba(10,6,30,.78);backdrop-filter:blur(2px);z-index:5;padding:16px}
+.mbox{width:100%;max-width:400px;max-height:100%;overflow-y:auto;background:var(--card);border:3px solid #000;box-shadow:0 0 0 2px var(--line),0 8px 0 #000;border-radius:18px;padding:16px;animation:pop .25s ease-out}
+.big{width:100%;aspect-ratio:1;image-rendering:pixelated;border:3px solid #000;border-radius:12px;display:block}
+.res{align-self:center;font:700 15px var(--px);padding:6px 14px;border-radius:10px;border:2px solid currentColor;text-transform:uppercase;letter-spacing:1px;background:#0006}
+.res.ok{color:var(--grn)}.res.bad{color:var(--red)}
+.mbox .ending{font:500 17px/1.5 Rubik,system-ui,sans-serif;margin:0}
+.newach{display:flex;flex-wrap:wrap;gap:6px}.newach span{font:700 13px var(--px);color:#241700;background:var(--y);padding:3px 9px;border-radius:8px}
+.bar i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(90deg,var(--grn) 0 8px,#45c472 8px 10px);transition:width .5s}
+.bar b{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--y)}
+.gstat{grid-column:1/-1;display:flex;justify-content:space-between;font-size:13px;color:var(--mute);gap:8px;flex-wrap:wrap;margin-top:4px}
+.gstat strong{color:var(--ink)}
+.price{font-family:var(--px);color:var(--y);font-size:15px}
+.chat{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:14px 2px;min-height:0}
+.msg{max-width:84%;padding:10px 13px;border-radius:14px;font-size:16px;line-height:1.4;border:2px solid #000;animation:pop .2s ease-out}
+.npc{align-self:flex-start;background:var(--card2);border-bottom-left-radius:4px}
+.me{align-self:flex-end;background:#f7e7a6;color:#2a1d00;border-bottom-right-radius:4px}
+.hint{align-self:stretch;max-width:none;background:#ffd23f1a;border:2px dashed var(--y);color:var(--ink);font-size:15px}
+.hint b{display:block;font:700 13px var(--px);color:var(--y);margin-bottom:2px}
+.hb{flex:none;width:52px;padding:0;font-size:20px;position:relative}
+.hb i{position:absolute;top:-6px;right:-6px;font:700 12px var(--px);font-style:normal;background:var(--y);color:#241700;border:2px solid #000;border-radius:9px;min-width:20px;height:20px;line-height:16px}
+.tags{align-self:flex-end;display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;margin-top:-4px;max-width:90%}
+.tags span{font:700 12px var(--px);padding:2px 7px;border-radius:7px;background:#0007;color:var(--grn)}
+.tags span.neg{color:var(--red)}
+.typing{align-self:flex-start;color:var(--mute);font-size:14px;font-style:italic}
+.inrow{display:flex;gap:8px;align-items:stretch}
+.inrow input{flex:1;font:16px Rubik,sans-serif;background:var(--bg2);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px}
+.inrow button{flex:none;padding:8px 16px}
+.cnt{font-size:12px;color:var(--mute);text-align:right;margin-top:4px}
+/* end */
+.end{text-align:center}
+.end .pt{width:120px;height:120px;margin:6px auto 0;display:block;border-width:3px}
+.ending{font-size:17px;line-height:1.5;text-align:left}
+.achs{display:flex;flex-direction:column;gap:8px}
+.ach{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+.ach .ic{width:40px;height:40px;border-radius:10px;background:var(--y);border:2px solid #000;display:grid;place-items:center;font:700 20px var(--px);color:#241700}
+.ach.no{opacity:.5}.ach.no .ic{background:#3c3370;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{background:var(--bg2);border-radius:12px;padding:10px;text-align:center}
+.stats b{display:block;font:700 26px var(--px);color:var(--y)}
+.stats span{font-size:13px;color:var(--mute)}
+.ava{width:64px;height:64px;border-radius:14px;background:var(--y);border:3px solid #000;display:grid;place-items:center;font:700 32px var(--px);color:#241700;flex:none}
+ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000;color:var(--ink);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center;border:2px solid var(--y)}
+#toast.on{opacity:1}
+.gate{display:flex;flex-direction:column;gap:12px;margin-top:6vh;text-align:center}
+.gate p{margin:0}.gate .lbl{text-transform:none;font-size:15px}
+.gate .pt{width:120px;height:120px;align-self:center}
+.gate h1{font-size:30px}
+.gate .msgline{min-height:22px;color:var(--mut);font-size:15px}
+.gate .msgline.bad{color:var(--red)}
+.spin{width:28px;height:28px;align-self:center;border:4px solid var(--line);border-top-color:var(--y);border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.msg{animation:none}.bar i{transition:none}button:active{top:0}}
+</style>
+</head>
+<body>
+<section class="scr" id="gate"></section>
+<section class="scr" id="menu"></section>
+<section class="scr" id="intro"></section>
+<section class="scr" id="game"></section>
+<section class="scr" id="end"></section>
+<section class="scr" id="profile"></section>
+<section class="scr" id="ach"></section>
+<section class="scr" id="rules"></section>
+<section class="scr" id="settings"></section>
+<div id="toast" role="status"></div>
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script>
+{
+// ---------- Telegram ----------
+const tg = window.Telegram && window.Telegram.WebApp;
+const inTG = !!(tg && tg.initData);
+if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor('#1a1240'); tg.setBackgroundColor && tg.setBackgroundColor('#1a1240'); tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {} }
+const tgUser = (inTG && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
+
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const CH = id => CHARS.find(c => c.id === id);
+const DIFF = {
+  easy: { target: 55, gain: 1.3, cap: 24, rep: .5, rude: 1, lie: 1, non: 0, memory: false },
+  medium: { target: 75, gain: 1, cap: 18, rep: .7, rude: 1, lie: 1, non: 1, memory: false },
+  hard: { target: 90, gain: .8, cap: 14, rep: 1.1, rude: 2, lie: 2, non: 1, memory: true }
+};
+const BASE = { polite: 5, compliment: 6, humor: 7, request: 3, promise: 8, compromise: 10, help: 10, honest: 9, logic: 8, gift: 8 };
+const MAX_TURNS = 10, MAX_ATT = 5;
+
+function haptic(type, v){
+  if (!S.vibro || !tg || !tg.HapticFeedback) return;
+  try { type === 'n' ? tg.HapticFeedback.notificationOccurred(v) : tg.HapticFeedback.impactOccurred(v); } catch (e) {}
+}
+let toastT;
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
+
+// ---------- Kyiv time ----------
+function kyivParts(){
+  const opts = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' };
+  let f; try { f = new Intl.DateTimeFormat('en-CA', { ...opts, timeZone: 'Europe/Kyiv' }); } catch (e) { f = new Intl.DateTimeFormat('en-CA', { ...opts, timeZone: 'Europe/Kiev' }); }
+  const p = {}; for (const x of f.formatToParts(new Date())) p[x.type] = x.value; return p;
+}
+const kyivDay = () => { const p = kyivParts(); return `${p.year}-${p.month}-${p.day}`; };
+function untilReset(){ const p = kyivParts(); const left = 86400 - (+p.hour * 3600 + +p.minute * 60 + +p.second); return [Math.floor(left / 3600), Math.floor(left % 3600 / 60)]; }
+
+// ---------- state & storage ----------
+const KEY = 'ugovori-state';
+function fresh(){
+  const lc = tgUser && tgUser.language_code;
+  return { v: 1, ts: 0, lang: lc === 'uk' ? 'ua' : 'ru', vibro: true, att: { day: kyivDay(), used: 0 }, st: { games: 0, wins: 0, best: {} }, ach: [], sess: null, last: null, diffPick: {} };
+}
+let S = fresh();
+try { const l = JSON.parse(localStorage.getItem(KEY)); if (l && l.v === 1) S = Object.assign(fresh(), l); } catch (e) {}
+function save(){
+  S.ts = Date.now();
+  const json = JSON.stringify(S);
+  try { localStorage.setItem(KEY, json); } catch (e) {}
+  if (inTG && tg.CloudStorage) {
+    let c = json;
+    if (c.length > 4000) { const s2 = JSON.parse(json); if (s2.sess) s2.sess.log = s2.sess.log.slice(-6); s2.last = null; c = JSON.stringify(s2); }
+    try { tg.CloudStorage.setItem('state', c.slice(0, 4096)); } catch (e) {}
+  }
+}
+function loadCloud(){
+  return new Promise(res => {
+    if (!inTG || !tg.CloudStorage) return res();
+    let done = false; const fin = () => { if (!done) { done = true; res(); } };
+    setTimeout(fin, 1500);
+    try { tg.CloudStorage.getItem('state', (err, val) => {
+      if (!err && val) { try { const c = JSON.parse(val); if (c && c.v === 1 && c.ts > S.ts) S = Object.assign(fresh(), c); } catch (e) {} }
+      fin();
+    }); } catch (e) { fin(); }
+  });
+}
+function attLeft(){
+  const d = kyivDay();
+  if (S.att.day !== d) { S.att = { day: d, used: 0 }; save(); }
+  return MAX_ATT - S.att.used;
+}
+const T = () => UI[S.lang];
+const L = ch => ch[S.lang];
+
+// ---------- pixel art (art.js) ----------
+const portrait = (ch, face = '') => ARTX.portrait(ch.id, face);
+const scene = (ch, face = '') => ARTX.scene(ch.id, face);
+const img = (ch, cls = '', face = '') => `<img class="pt ${cls}" src="${portrait(ch, face)}" alt="${esc(L(ch).name)}">`;
+const sceneImg = (ch, face = '', id = '') => `<img class="scene" ${id ? `id="${id}"` : ''} src="${scene(ch, face)}" alt="${esc(L(ch).name)}">`;
+const HEART = '<path d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/>';
+const hearts = n => '<div class="hearts" aria-label="' + n + '/5">' + [0, 1, 2, 3, 4].map(i => `<svg viewBox="0 0 7 6" shape-rendering="crispEdges" class="${i < n ? '' : 'off'}" fill="currentColor">${HEART}</svg>`).join('') + '</div>';
+
+// ---------- navigation ----------
+let cur = 'menu', introChar = null;
+const PARENT = { intro: 'menu', game: 'menu', end: 'menu', profile: 'menu', ach: 'menu', rules: 'menu', settings: 'menu' };
+function show(name){
+  cur = name;
+  // окно итога ложится поверх диалога
+  document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === name || (name === 'end' && s.id === 'game' && s.classList.contains('on'))));
+  RENDER[name]();
+  if (name !== 'end') scrollTo(0, 0);
+  if (tg && tg.BackButton) { try { name === 'menu' || name === 'gate' ? tg.BackButton.hide() : tg.BackButton.show(); } catch (e) {} }
+}
+
+// ---------- вход только для подписчиков ----------
+// gate.st: 'checking' | 'need' | 'no' | 'err' | 'notg'
+const GATE = window.GATE || { api: '', channel: '' };
+const gate = { st: 'checking' };
+const gateOn = () => !!(GATE.api && GATE.channel);
+const chanUrl = () => 'https://t.me/' + String(GATE.channel).replace(/^@/, '');
+async function checkSub(manual){
+  if (!inTG) { gate.st = 'notg'; return false; }
+  gate.st = 'checking'; if (cur === 'gate') RENDER.gate();
+  try {
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 45000); // бесплатный хостинг может «просыпаться» ~30 с
+    const r = await fetch(GATE.api.replace(/\/$/, '') + '/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ initData: tg.initData }), signal: ctl.signal });
+    clearTimeout(tm);
+    const j = await r.json();
+    if (r.ok && j.member) { gate.st = 'ok'; return true; }
+    gate.st = r.ok ? (manual ? 'no' : 'need') : 'err';
+  } catch (e) { gate.st = 'err'; }
+  return false;
+}
+async function gateFlow(manual){
+  if (await checkSub(manual)) { haptic('n', 'success'); show('menu'); }
+  else { if (manual) haptic('n', 'error'); show('gate'); }
+}
+function back(){ if (cur === 'game') save(); show(PARENT[cur] || 'menu'); }
+if (tg && tg.BackButton) { try { tg.BackButton.onClick(back); } catch (e) {} }
+const backbar = title => `<div class="backbar"><button class="ghost" data-act="back">← ${esc(T().back)}</button><h2>${esc(title)}</h2></div>`;
+
+// ---------- screens ----------
+const RENDER = {
+  gate(){
+    const t = T(), st = gate.st, busyNow = st === 'checking';
+    const note = { checking: t.gateChecking, no: t.gateNo, err: t.gateErr, notg: t.gateNoTg, need: '' }[st] || '';
+    $('gate').innerHTML = `
+      <div class="row between"><span></span><div class="seg" role="group" aria-label="${esc(t.lang)}">
+        <button data-lang="ru" aria-pressed="${S.lang === 'ru'}">RU</button><button data-lang="ua" aria-pressed="${S.lang === 'ua'}">UA</button></div></div>
+      <div class="card gate">
+        ${img(CH('valya'), '', st === 'no' || st === 'err' ? 'lose' : '')}
+        <h1>${esc(t.gateTitle)}</h1>
+        <p>${esc(t.gateText)}</p>
+        <p class="lbl">${esc(GATE.channel)}</p>
+        ${busyNow ? '<div class="spin" aria-hidden="true"></div>' : ''}
+        <p class="msgline ${st === 'no' || st === 'err' ? 'bad' : ''}" role="status">${esc(note)}</p>
+        ${st === 'notg' ? '' : `<button class="wide" data-act="gateGo">${esc(t.gateGo)}</button>
+        <button class="wide ghost" data-act="gateCheck" ${busyNow ? 'disabled' : ''}>${esc(t.gateCheck)}</button>`}
+      </div>`;
+  },
+  menu(){
+    const t = T(), left = attLeft(), [hh, mm] = untilReset();
+    const s = S.sess, sc = s && CH(s.char);
+    $('menu').innerHTML = `
+      <div class="top">
+        <div><h1>${esc(t.title)}</h1><p class="mute" style="margin-top:6px">${esc(t.sub)}</p></div>
+        <div class="seg" role="group" aria-label="${esc(t.lang)}">
+          <button data-lang="ru" aria-pressed="${S.lang === 'ru'}">RU</button><button data-lang="ua" aria-pressed="${S.lang === 'ua'}">UA</button>
+        </div>
+      </div>
+      <div class="card att">
+        <div><div>${esc(t.attempts)}: <b>${left}/${MAX_ATT}</b></div><div class="small mute">${esc(t.newIn)} ${hh} ${t.h} ${mm} ${t.m}</div></div>
+        <div class="pips">${[0, 1, 2, 3, 4].map(i => `<i class="${i < left ? '' : 'off'}"></i>`).join('')}</div>
+      </div>
+      ${s ? `<div class="card cont chr" style="margin-bottom:12px">${img(sc)}<div class="meta"><h3>${esc(L(sc).name)}</h3><span class="mute small">${esc(t.turns)} ${s.turn}/${MAX_TURNS} · ${s.p}%</span></div><button data-act="cont">${esc(t.cont)} →</button></div>` : ''}
+      <div class="list">${CHARS.map(c => `
+        <div class="card chr ${c.locked ? 'locked' : ''}">
+          ${img(c)}
+          <div class="meta">
+            <h3>${esc(L(c).name)}</h3>
+            <span class="mute small">${esc(L(c).role)}</span>
+            <span class="small">${esc(L(c).goal)}</span>
+            ${c.locked ? `<span class="soon">${esc(t.soon)}</span>` : `<span class="badge ${c.diff}">${esc(t.diff[c.diff])}</span>`}
+          </div>
+          <button ${c.locked ? 'disabled' : `data-char="${c.id}"`}>${c.locked ? '🔒 ' + esc(t.soon) : esc(t.play)}</button>
+        </div>`).join('')}
+      </div>
+      <div class="nav">
+        <button data-go="profile">${esc(t.profile)}</button><button data-go="ach">${esc(t.ach)}</button>
+        <button data-go="rules">${esc(t.rules)}</button><button data-go="settings">${esc(t.settings)}</button>
+      </div>`;
+  },
+  intro(){
+    const t = T(), c = CH(introChar), l = L(c), left = attLeft();
+    const d = c.diff;
+    $('intro').innerHTML = `
+      <div class="ghead">
+        <button class="ghost ib" data-act="back" aria-label="${esc(t.back)}">←</button>
+        <div><h3>${esc(l.name)}</h3><span class="mute small">${esc(l.role)}</span></div>
+        <div class="gr">${hearts(5)}<span class="small mute">${esc(t.turnShort)} 1/${MAX_TURNS}</span></div>
+      </div>
+      <div class="col" style="margin-top:12px">
+        <div class="frame">${sceneImg(c)}</div>
+        <div class="card col">
+          <span class="lbl">${esc(t.situation)}</span>
+          <p class="sit">${esc(l.situation)}</p>
+          <p><b>${esc(t.goal)}:</b> ${esc(l.goal)}</p>
+        </div>
+        <details class="card more"><summary>${esc(l.name)} · <span class="badge ${d}">${esc(t.diff[d])}</span></summary>
+          <div class="col" style="margin-top:10px">
+            <p>${esc(l.desc)}</p>
+            <p><b>${esc(t.likes)}:</b> ${esc(l.likesTxt)}</p>
+            <p><b>${esc(t.hates)}:</b> ${esc(l.hatesTxt)}</p>
+            <p class="mute small">${esc(t.diffDesc[d])}</p>
+          </div>
+        </details>
+        ${left > 0 ? '' : `<p class="mute">${esc(t.noAtt)}</p>`}
+        <button class="wide" data-act="start" ${left > 0 ? '' : 'disabled'}>${esc(t.start)}</button>
+      </div>`;
+  },
+  game(){
+    const t = T(), s = S.sess, c = CH(s.char), l = L(c);
+    $('game').innerHTML = `
+      <div class="ghead">
+        <div class="row" style="gap:8px"><button class="ghost ib" data-act="back" aria-label="${esc(t.leave)}">←</button><img class="pt face" id="gface" src="${portrait(c)}" alt=""></div>
+        <div><h3>${esc(l.name)}</h3><span class="mute small">${esc(l.role)}</span></div>
+        <div class="gr"><div id="ghearts"></div><span class="small mute" id="gturn"></span></div>
+        <div class="gstat"><span>${esc(t.persuadeShort)}</span><span id="gstat"></span></div>
+        <div class="bar" aria-hidden="true"><i id="gbar"></i><b style="left:${DIFF[s.diff].target}%"></b></div>
+      </div>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div>
+        <form class="inrow" id="form"><button type="button" class="ghost hb" data-act="hint" id="hintBtn"></button><input id="inp" maxlength="160" autocomplete="off" placeholder="${esc(t.ph)}" aria-label="${esc(t.ph)}"><button type="submit" aria-label="${esc(t.send)}">➤</button></form>
+      </div>`;
+    const chat = $('chat');
+    chat.innerHTML = `<div class="frame">${sceneImg(c, '', 'gscene')}</div>` + s.log.map(bubble).join('');
+    updHead();
+    chat.scrollTop = chat.scrollHeight;
+    $('form').addEventListener('submit', e => { e.preventDefault(); send(); });
+    busy = false;
+    updHint();
+    checkEnd();
+  },
+  end(){
+    const t = T(), r = S.last, c = CH(r.char), l = L(c);
+    const left = attLeft();
+    $('end').innerHTML = `
+      <div class="mbox col" role="dialog" aria-modal="true" aria-label="${esc(r.win ? t.win : t.lose)}">
+        <img class="big" src="${portrait(c, r.win ? 'win' : 'lose')}" alt="${esc(l.name)}">
+        <span class="res ${r.win ? 'ok' : 'bad'}">${esc(r.win ? t.passed : t.failed)} · ${esc(r.win ? t.inTurns(r.turn) : r.p + '%')}</span>
+        <p class="ending">${esc(l[r.reason])}</p>
+        <p class="mute small" style="text-align:left">${esc(l.name)}, ${esc(l.role)}</p>
+        ${r.newAch && r.newAch.length ? `<div class="newach">${r.newAch.map(id => `<span>★ ${esc(ACH.find(a => a.id === id)[S.lang][0])}</span>`).join('')}</div>` : ''}
+        <button class="wide" data-act="share">${esc(t.share)}</button>
+        ${r.win ? '' : `<button class="wide ghost" data-act="again" ${left > 0 ? '' : 'disabled'}>${esc(t.again)}</button>`}
+        <button class="wide ghost" data-act="menu">${esc(t.toChars)}</button>
+      </div>`;
+    $('end').querySelector('[data-act=share]').focus({ preventScroll: true });
+  },
+  profile(){
+    const t = T(), st = S.st, name = tgUser ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') : t.player;
+    $('profile').innerHTML = `${backbar(t.profile)}
+      <div class="col">
+        <div class="card row"><div class="ava">${esc((name[0] || '?').toUpperCase())}</div><div><h3>${esc(name)}</h3>${tgUser && tgUser.username ? `<span class="mute small">@${esc(tgUser.username)}</span>` : ''}</div></div>
+        <div class="stats"><div><b>${st.games}</b><span>${esc(t.games)}</span></div><div><b>${st.wins}</b><span>${esc(t.wins)}</span></div><div><b>${st.games ? Math.round(st.wins / st.games * 100) : 0}%</b><span>${esc(t.rate)}</span></div></div>
+        <div class="card col"><h3>${esc(t.best)}</h3>${CHARS.filter(c => !c.locked).map(c => `<div class="row between"><span class="row">${img(c, '" style="width:40px;height:40px')}${esc(L(c).name)}</span><b>${st.best[c.id] ? st.best[c.id] + ' ' + esc(t.replies) : '—'}</b></div>`).join('')}</div>
+        <div class="card row between"><span>${esc(t.attempts)}</span><b class="px" style="color:var(--y);font-size:20px">${attLeft()}/${MAX_ATT}</b></div>
+        <div class="card row between"><span>${esc(t.ach)}</span><b class="px" style="color:var(--y);font-size:20px">${S.ach.length}/${ACH.length}</b></div>
+      </div>`;
+  },
+  ach(){
+    const t = T();
+    $('ach').innerHTML = `${backbar(t.ach)}<p class="mute" style="margin-bottom:12px">${esc(t.unlocked)}: ${S.ach.length}/${ACH.length}</p><div class="achs">${ACH.map(a => achRow(a.id, S.ach.includes(a.id))).join('')}</div>`;
+  },
+  rules(){
+    const t = T();
+    $('rules').innerHTML = `${backbar(t.rules)}<div class="card"><ol>${t.rulesList.map(r => `<li>${esc(r)}</li>`).join('')}</ol></div>
+      <div class="card col" style="margin-top:12px">${['easy', 'medium', 'hard'].map(k => `<p><span class="badge ${k}">${esc(t.diff[k])}</span> ${esc(t.diffDesc[k])}</p>`).join('')}</div>`;
+  },
+  settings(){
+    const t = T();
+    $('settings').innerHTML = `${backbar(t.settings)}
+      <div class="col">
+        <div class="card row between"><span>${esc(t.lang)}</span><div class="seg"><button data-lang="ru" aria-pressed="${S.lang === 'ru'}">RU</button><button data-lang="ua" aria-pressed="${S.lang === 'ua'}">UA</button></div></div>
+        <div class="card row between"><span>${esc(t.vibro)}</span><div class="seg"><button data-vibro="1" aria-pressed="${S.vibro}">${esc(t.on)}</button><button data-vibro="0" aria-pressed="${!S.vibro}">${esc(t.off)}</button></div></div>
+        <button class="wide ghost" data-act="reset" id="resetBtn">${esc(t.reset)}</button>
+      </div>`;
+  }
+};
+function achRow(id, on){
+  const a = ACH.find(x => x.id === id), [n, d] = a[S.lang];
+  return `<div class="card ach ${on ? '' : 'no'}"><div class="ic">${on ? '★' : '?'}</div><div><h3 style="font-size:17px">${esc(n)}</h3><span class="mute small">${esc(d)}</span></div></div>`;
+}
+
+// ---------- game header ----------
+function curPrice(s){ return 3000 - Math.round(1500 * Math.min(1, s.p / DIFF[s.diff].target) / 50) * 50; }
+function updHead(){
+  const t = T(), s = S.sess, c = CH(s.char);
+  const tgt = DIFF[s.diff].target;
+  $('ghearts').innerHTML = hearts(s.mood);
+  $('gturn').textContent = `${t.turnShort} ${Math.min(s.turn + 1, MAX_TURNS)}/${MAX_TURNS}`;
+  $('gbar').style.width = s.p + '%';
+  const st = t.status[s.p >= tgt ? 4 : Math.min(3, Math.floor(s.p / tgt * 4))];
+  $('gstat').innerHTML = (c.price ? `<span class="price">${curPrice(s)} грн</span> · ` : '') + `${esc(st)} · <strong>${s.p}%</strong> / ${tgt}%`;
+  const face = s.mood <= 2 ? 'lose' : s.p >= tgt * .6 ? 'win' : '';
+  const g = $('gscene'); if (g) g.src = scene(c, face);
+  const f = $('gface'); if (f) f.src = portrait(c, face);
+}
+const MAX_HINTS = 3;
+function updHint(){
+  const b = $('hintBtn'), s = S.sess; if (!b || !s) return;
+  const left = MAX_HINTS - (s.hintN || 0);
+  b.innerHTML = `💡<i>${left}</i>`; b.disabled = left <= 0;
+  b.setAttribute('aria-label', `${T().hint}: ${left}`);
+}
+function giveHint(){
+  const s = S.sess; if (!s || busy) return;
+  if ((s.hintN || 0) >= MAX_HINTS) { toast(T().noHints); return; }
+  const t = T(), c = CH(s.char), H = L(c).hints || {}, shown = s.shownH || [];
+  let key, text;
+  if (s.mood <= 2 && s.rude > 0 && !shown.includes('sorry')) { key = 'sorry'; text = t.hintSorry; }
+  else {
+    const topics = Object.keys(H).filter(k => !s.tu[k] && !shown.includes(k));
+    if (topics.length) { key = pick(topics); text = H[key]; }
+    else {
+      const cats = Object.keys(c.like || {}).filter(k => c.like[k] >= 1.1 && !s.cc[k] && !shown.includes(k)).sort((a, b) => c.like[b] - c.like[a]);
+      if (cats.length) { key = cats[0]; text = t.hintCat[key]; } else { key = 'gen'; text = t.hintGen; }
+    }
+  }
+  s.hintN = (s.hintN || 0) + 1; s.shownH = [...shown, key];
+  s.log.push({ who: 'hint', text });
+  save(); haptic('i', 'light');
+  const chat = $('chat'); chat.insertAdjacentHTML('beforeend', bubble(s.log[s.log.length - 1])); chat.scrollTop = chat.scrollHeight;
+  updHint();
+}
+function bubble(m){
+  if (m.who === 'npc') return `<div class="msg npc">${esc(m.text)}</div>`;
+  if (m.who === 'hint') return `<div class="msg hint"><b>💡 ${esc(T().hint)}</b>${esc(m.text)}</div>`;
+  const tags = (m.tags || []).map(([k, v]) => `<span class="${v < 0 ? 'neg' : ''}">${v < 0 ? '−' : '+'} ${esc(T().tags[k] || k)}</span>`).join('');
+  return `<div class="msg me">${esc(m.text)}</div>${tags ? `<div class="tags">${tags}</div>` : ''}`;
+}
+
+// ---------- start / end ----------
+function startLevel(id, diff){
+  if (attLeft() <= 0) { toast(T().noAtt); return; }
+  S.att.used++;
+  const c = CH(id);
+  S.sess = { char: id, diff, turn: 0, p: 0, mood: 5, log: [{ who: 'npc', text: pick(L(c).intro), k: 'intro' }], cc: {}, tu: {}, rude: 0, lies: 0, threat: 0, humorN: 0, honestN: 0, words: [] };
+  save(); haptic('i', 'medium');
+  show('game');
+}
+function finish(win, reason){
+  const s = S.sess, st = S.st;
+  st.games++;
+  const newAch = [], give = id => { if (!S.ach.includes(id)) { S.ach.push(id); newAch.push(id); } };
+  if (win) {
+    st.wins++;
+    if (!st.best[s.char] || s.turn < st.best[s.char]) st.best[s.char] = s.turn;
+    give('first'); give(s.char);
+    if (s.turn <= 5) give('fast');
+    if (!s.rude && !s.lies && !s.threat) give('gentle');
+    if (s.mood === 1) give('edge');
+    if (s.diff === 'hard') give('hard');
+  } else give('fail');
+  if (s.humorN >= 3) give('joker');
+  if (s.honestN >= 3) give('honest');
+  S.last = { char: s.char, diff: s.diff, win, reason, turn: s.turn, p: s.p, newAch };
+  S.sess = null; save();
+  haptic('n', win ? 'success' : 'error');
+  setTimeout(() => show('end'), 1200);
+}
+
+// ---------- the brain: understanding a message ----------
+function norm(text){
+  return ' ' + text.toLowerCase().replace(/ё/g, 'е').replace(/[’ʼ`]/g, "'").replace(/[^a-zа-яіїєґ0-9' ]+/gi, ' ').replace(/\s+/g, ' ').trim() + ' ';
+}
+function stems(t){ return [...new Set(t.trim().split(' ').filter(w => w.length >= 3).map(w => w.slice(0, 5)))]; }
+function isNonsense(raw, t){
+  const letters = (t.match(/[a-zа-яіїєґ]/gi) || []).length;
+  if (letters < 2) return true;
+  if (/[бвгґджзйклмнпрстфхцчшщbcdfghjklmnpqrstvwxz]{5,}/i.test(t)) return true;
+  if (/(.)\1{4,}/.test(t.replace(/[)(]/g, ''))) return true;
+  const words = t.trim().split(' ');
+  return words.length === 1 && words[0].length > 3 && !/[аеиоуыэюяіїєaeiou]/.test(words[0]);
+}
+function parseOffer(t){
+  if (/полтор|півтор/.test(t)) return 1500;
+  if (/(две|дві) тыс|(две|дві) тис/.test(t)) return 2000;
+  const n = (t.match(/\b\d{3,4}\b/g) || []).map(Number).filter(x => x >= 100 && x <= 5000);
+  return n.length ? n[0] : null;
+}
+function analyze(text){
+  const s = S.sess, c = CH(s.char), l = L(c), d = DIFF[s.diff];
+  const t = norm(text), has = list => list.some(w => t.includes(w));
+  const cats = {};
+  for (const k of Object.keys(BASE)) if (has(LEX[k])) cats[k] = 1;
+  if (/\){2,}|[😂🤣😄😁😆😉]/u.test(text)) cats.humor = 1;
+  const rude = has(LEX.rude), threat = has(LEX.threat), lie = has(c.lies), bribe = c.bribe && has(LEX.bribe), apology = has(LEX.apology);
+  const topics = Object.keys(c.topics).filter(k => has(c.topics[k]));
+  const nonsense = isNonsense(text, t);
+  const words = stems(t);
+  let rep = 0;
+  for (const w of s.words) { const inter = words.filter(x => w.includes(x)).length, uni = new Set([...w, ...words]).size; if (uni && inter / uni > rep) rep = inter / uni; }
+  const repeat = words.length >= 2 && rep >= .6;
+  const offer = c.price ? parseOffer(t) : null;
+
+  let mood = 0, neg = 0, pos = 0, keys = [], tags = [], best = null, bestV = 0;
+  if (threat) { mood -= s.diff === 'easy' ? 1 : 2; neg -= 8; s.threat = 1; keys.push('threat'); tags.push(['threat', -1]); }
+  if (rude) { mood -= d.rude + (s.rude > 0 ? 1 : 0); neg -= 5; s.rude++; keys.push('rude'); tags.push(['rude', -1]); }
+  if (lie) { mood -= d.lie; neg -= 6; s.lies++; keys.push('lie'); tags.push(['lie', -1]); }
+  if (bribe && !cats.gift) { mood -= 1; neg -= 4; keys.push('bribe'); tags.push(['bribe', -1]); }
+  if (nonsense) { mood -= d.non; keys.push('nonsense'); tags.push(['nonsense', -1]); }
+
+  if (!rude && !threat && !nonsense) {
+    for (const k of Object.keys(BASE)) {
+      if (!cats[k]) continue;
+      const n = s.cc[k] || 0; s.cc[k] = n + 1;
+      let v = BASE[k] * (c.like[k] || 1) / (1 + d.rep * n);
+      if (k === 'compliment' && s.diff !== 'easy' && n >= (d.memory ? 1 : 2)) { v = -3; keys.push('sus'); tags.push(['sus', -1]); continue; }
+      pos += v; tags.push([k, 1]);
+      if (v > bestV) { bestV = v; best = k; }
+    }
+    for (const k of topics) {
+      const v = s.tu[k] ? 2 : 10; s.tu[k] = (s.tu[k] || 0) + 1;
+      pos += v; if (v >= bestV * .8) { bestV = v; best = k; }
+    }
+    if (topics.length) tags.push(['topic', 1]);
+    if (offer) {
+      if (offer < 1000) { mood -= 1; pos -= 4; keys.push('lowball'); tags.push(['lowball', -1]); }
+      else {
+        const n = s.cc.offer || 0; s.cc.offer = n + 1;
+        const [v, k] = offer < 1500 ? [3, 'counter'] : offer <= 2600 ? [10 / (1 + n), 'offer'] : [3, 'generous'];
+        pos += v; tags.push(['offer', 1]); if (v >= bestV * .8) { bestV = v; best = k; }
+      }
+    }
+    if (repeat) { pos *= .3; if (d.memory) mood -= 1; keys.push('repeat'); tags.push(['repeat', -1]); }
+    if (!best && !keys.length && !repeat) { pos += words.length >= 6 ? (s.diff === 'easy' ? 3 : 1) : 0; }
+    if (pos > 0) pos = Math.min(pos * d.gain, d.cap);
+  }
+  let remembered = false;
+  if (d.memory && s.rude > 0 && pos > 0 && !rude) { pos *= .6; remembered = true; }
+  // настроение может восстановиться
+  if (apology && s.rude > 0 && !rude && (s.diff !== 'hard' || cats.honest)) mood += 1;
+  if (cats.humor && (c.like.humor || 1) >= 1.4 && s.diff !== 'hard' && !rude) mood += 1;
+  if (s.diff === 'easy' && cats.polite && !rude && s.turn % 3 === 0) mood += 1;
+
+  s.humorN += cats.humor ? 1 : 0; s.honestN += cats.honest ? 1 : 0;
+  s.words.push(words);
+  const before = s.mood;
+  s.mood = clamp(s.mood + mood, 0, 5);
+  s.p = clamp(Math.round(s.p + pos + neg), 0, 100);
+  s.turn++;
+
+  // реплика персонажа
+  const order = ['threat', 'rude', 'lie', 'bribe', 'lowball', 'nonsense', 'repeat', 'sus'];
+  let key = order.find(k => keys.includes(k)) || best || 'neutral';
+  let reply = pick(l[key] || l.neutral);
+  if (remembered) reply = pick(l.remember) + ' ' + reply;
+  const target = d.target;
+  if (s.p < target && s.p >= target * .8 && s.mood > 1 && Math.random() < .6) reply += ' ' + pick(l.close);
+  if (s.mood === 1 && before > 1) reply += ' ' + pick(l.low);
+  return { reply, tags: dedupe(tags) };
+}
+const dedupe = tags => { const seen = new Set(); return tags.filter(([k]) => !seen.has(k) && seen.add(k)); };
+
+function checkEnd(){
+  const s = S.sess; if (!s) return true;
+  if (s.p >= DIFF[s.diff].target) finish(true, 'win');
+  else if (s.mood <= 0) finish(false, s.threat ? 'lose_threat' : 'lose_mood');
+  else if (s.turn >= MAX_TURNS) finish(false, 'lose_turns');
+  else return false;
+  $('inp') && ($('inp').disabled = true);
+  return true;
+}
+
+// ---------- sending ----------
+let busy = false;
+function send(){
+  if (busy) return;
+  const inp = $('inp'), text = inp.value.trim(), s = S.sess;
+  if (!text) { toast(T().empty); return; }
+  if (!s || s.turn >= MAX_TURNS) return;
+  const { reply, tags } = analyze(text);
+  s.log.push({ who: 'me', text, tags });
+  inp.value = '';
+  const chat = $('chat');
+  chat.insertAdjacentHTML('beforeend', bubble(s.log[s.log.length - 1]) + `<div class="typing" id="typing">${esc(L(CH(s.char)).name)} ${esc(T().typing)}</div>`);
+  chat.scrollTop = chat.scrollHeight;
+  haptic('i', 'light');
+  busy = true; inp.disabled = true;
+  s.log.push({ who: 'npc', text: reply });
+  save();
+  setTimeout(() => {
+    busy = false;
+    if (cur !== 'game') return;
+    $('typing') && $('typing').remove();
+    chat.insertAdjacentHTML('beforeend', bubble(s.log[s.log.length - 1]));
+    chat.scrollTop = chat.scrollHeight;
+    updHead();
+    if (!checkEnd()) { inp.disabled = false; inp.focus({ preventScroll: true }); }
+  }, 650 + Math.min(900, reply.length * 12));
+}
+
+function share(){
+  const t = T(), r = S.last; if (!r) return;
+  const l = L(CH(r.char));
+  const text = r.win ? t.shareWin(l.acc, r.turn) : t.shareLose(l.acc);
+  const url = window.SHARE_LINK || location.href.split('#')[0];
+  if (inTG && tg.openTelegramLink) {
+    try { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)); return; } catch (e) {}
+  }
+  if (navigator.share) { navigator.share({ text, url }).catch(() => {}); return; }
+  if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + url).then(() => toast(t.copied), () => {});
+}
+
+// ---------- clicks ----------
+let resetArm = false;
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const ds = b.dataset;
+  if (ds.lang) { S.lang = ds.lang; document.documentElement.lang = ds.lang === 'ua' ? 'uk' : 'ru'; save(); RENDER[cur](); return; }
+  if (ds.vibro) { S.vibro = ds.vibro === '1'; save(); RENDER[cur](); haptic('i', 'light'); return; }
+  if (ds.go) { show(ds.go); return; }
+  if (ds.char) {
+    if (S.sess && S.sess.char === ds.char) { show('game'); return; }
+    introChar = ds.char; show('intro'); return;
+  }
+  switch (ds.act) {
+    case 'back': back(); break;
+    case 'gateGo': try { inTG && tg.openTelegramLink ? tg.openTelegramLink(chanUrl()) : open(chanUrl(), '_blank'); } catch (e) { open(chanUrl(), '_blank'); } break;
+    case 'gateCheck': gateFlow(true); break;
+    case 'menu': show('menu'); break;
+    case 'cont': show('game'); break;
+    case 'start': startLevel(introChar, CH(introChar).diff); break;
+    case 'again': startLevel(S.last.char, S.last.diff); break;
+    case 'share': share(); break;
+    case 'hint': giveHint(); break;
+    case 'reset':
+      if (!resetArm) { resetArm = true; b.textContent = T().resetSure; setTimeout(() => { resetArm = false; if (cur === 'settings') RENDER.settings(); }, 4000); }
+      else { const keep = { lang: S.lang, att: S.att }; S = Object.assign(fresh(), keep); resetArm = false; save(); toast(T().resetDone); show('menu'); }
+      break;
+  }
+});
+
+// ---------- boot ----------
+setInterval(() => { if (cur === 'menu') RENDER.menu(); }, 30000);
+loadCloud().then(() => {
+  document.documentElement.lang = S.lang === 'ua' ? 'uk' : 'ru'; attLeft();
+  if (!gateOn()) return show('menu');
+  show('gate'); gateFlow(false);
+});
+// вернулся из канала — проверяем сам, без лишнего нажатия
+if (tg && tg.onEvent) { try { tg.onEvent('activated', () => { if (cur === 'gate' && gate.st !== 'checking' && gate.st !== 'notg') gateFlow(true); }); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && cur === 'gate' && gate.st !== 'checking' && gate.st !== 'notg') gateFlow(true); });
+}
+</script>
+</body>
+</html>
